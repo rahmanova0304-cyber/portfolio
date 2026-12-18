@@ -1,0 +1,48 @@
+name: Publish original PDF
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare original PDF
+        shell: bash
+        run: |
+          mkdir -p _site
+          curl --fail --location --retry 3 --output _site/portfolio.pdf https://github.com/rahmanova0304-cyber/portfolio/releases/download/original-pdf/portfolio.pdf
+          echo '776608b9a713d6b3bc631ecf5962ccd12802cf2ab896df781fb443640f7882d1  _site/portfolio.pdf' | sha256sum --check
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Портфолио Анастасии Рахмановой</title><h1>Портфолио Анастасии Рахмановой</h1><p><a href="portfolio.pdf">Открыть портфолио</a></p><p><a href="portfolio.pdf" download>Скачать PDF</a></p></html>
+          HTML
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy original PDF
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published PDF
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --location --output /tmp/served.pdf "https://rahmanova0304-cyber.github.io/portfolio/portfolio.pdf?verify=${{ github.run_id }}-$attempt" && echo '776608b9a713d6b3bc631ecf5962ccd12802cf2ab896df781fb443640f7882d1  /tmp/served.pdf' | sha256sum --check; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
