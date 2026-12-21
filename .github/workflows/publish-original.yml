@@ -27,7 +27,17 @@ jobs:
           echo '9fea91798b804abc6d7200945df96974f97710d2fc512e0acd4c6bb5864abc0e  _site/portfolio.pdf' | sha256sum --check
           cat > _site/index.html <<'HTML'
           <!doctype html>
-          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Портфолио Анастасии Рахмановой</title><h1>Портфолио Анастасии Рахмановой</h1><p><a href="portfolio.pdf">Открыть портфолио</a></p><p><a href="portfolio.pdf" download>Скачать PDF</a></p></html>
+          <html lang="ru">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta http-equiv="refresh" content="0; url=portfolio.pdf">
+            <title>Портфолио Анастасии Рахмановой (PDF)</title>
+          </head>
+          <body>
+            <p><a href="portfolio.pdf">Открыть портфолио (PDF)</a></p>
+          </body>
+          </html>
           HTML
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
@@ -36,11 +46,11 @@ jobs:
       - name: Deploy original PDF
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Verify published PDF
+      - name: Verify published PDF and short link
         shell: bash
         run: |
           for attempt in 1 2 3 4 5 6; do
-            if curl --fail --location --output /tmp/served.pdf "https://rahmanova0304-cyber.github.io/portfolio/portfolio.pdf?verify=${{ github.run_id }}-$attempt" && echo '9fea91798b804abc6d7200945df96974f97710d2fc512e0acd4c6bb5864abc0e  /tmp/served.pdf' | sha256sum --check; then
+            if curl --fail --location --output /tmp/served.pdf "https://rahmanova0304-cyber.github.io/portfolio/portfolio.pdf?verify=${{ github.run_id }}-$attempt" && echo '9fea91798b804abc6d7200945df96974f97710d2fc512e0acd4c6bb5864abc0e  /tmp/served.pdf' | sha256sum --check && curl --fail --location --output /tmp/redirect.html "https://rahmanova0304-cyber.github.io/portfolio/?verify=${{ github.run_id }}-$attempt" && grep -F 'http-equiv="refresh" content="0; url=portfolio.pdf"' /tmp/redirect.html; then
               exit 0
             fi
             sleep 10
