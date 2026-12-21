@@ -23,8 +23,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p _site
-          curl --fail --location --retry 3 --output _site/portfolio.pdf https://github.com/rahmanova0304-cyber/portfolio/releases/download/original-pdf/portfolio.pdf
-          echo '776608b9a713d6b3bc631ecf5962ccd12802cf2ab896df781fb443640f7882d1  _site/portfolio.pdf' | sha256sum --check
+          curl --fail --location --retry 3 --output _site/portfolio.pdf https://github.com/rahmanova0304-cyber/portfolio/releases/download/portfolio-2026-12-21/portfolio.pdf
+          echo '9fea91798b804abc6d7200945df96974f97710d2fc512e0acd4c6bb5864abc0e  _site/portfolio.pdf' | sha256sum --check
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Портфолио Анастасии Рахмановой</title><h1>Портфолио Анастасии Рахмановой</h1><p><a href="portfolio.pdf">Открыть портфолио</a></p><p><a href="portfolio.pdf" download>Скачать PDF</a></p></html>
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3 4 5 6; do
-            if curl --fail --location --output /tmp/served.pdf "https://rahmanova0304-cyber.github.io/portfolio/portfolio.pdf?verify=${{ github.run_id }}-$attempt" && echo '776608b9a713d6b3bc631ecf5962ccd12802cf2ab896df781fb443640f7882d1  /tmp/served.pdf' | sha256sum --check; then
+            if curl --fail --location --output /tmp/served.pdf "https://rahmanova0304-cyber.github.io/portfolio/portfolio.pdf?verify=${{ github.run_id }}-$attempt" && echo '9fea91798b804abc6d7200945df96974f97710d2fc512e0acd4c6bb5864abc0e  /tmp/served.pdf' | sha256sum --check; then
               exit 0
             fi
             sleep 10
